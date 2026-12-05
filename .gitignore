@@ -1,0 +1,58 @@
+# ArthaLens .gitignore
+
+# SQLite database (may contain user data)
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Raw uploads and processed data
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Secrets
+*.env
+.env
+
+# Temp files
+check_analytics.py
+check_db.py
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary and backup files
+*.zip
+*.bak
+*.log
+
+# Secrets
+.streamlit/secrets.toml
+# Environment variables and secrets
+.env*
+!.env.example
+
+data/sample/*.csv
