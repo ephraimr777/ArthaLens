@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "trained_at": "2026-12-17T19:47:17+00:00",
+    "n_synthetic": 5425,
+    "n_real_corrections": 0,
+    "classes": [
+      "Cash Withdrawals",
+      "Education",
+      "Entertainment",
+      "Food & Dining",
+      "Groceries",
+      "Healthcare",
+      "Housing & Rent",
+      "Investments",
+      "Personal Care",
+      "Shopping",
+      "Subscriptions",
+      "Transportation",
+      "Travel",
+      "Utilities"
+    ],
+    "scope": "debit transactions only"
+  },
+  "evaluation": {
+    "n_test_narrations": 5425,
+    "n_brands": 217,
+    "protocol": "5-fold GroupKFold by brand (test brands never seen in training)",
+    "rules": {
+      "accuracy": 0.5088,
+      "macro_f1": 0.5752,
+      "fell_through_to_Other": 0.4286
+    },
+    "ml": {
+      "accuracy": 0.4205,
+      "macro_f1": 0.4372
+    },
+    "ml_with_abstention": {
+      "threshold": 0.6,
+      "coverage": 0.301,
+      "accuracy_on_covered": 0.7746
+    },
+    "hybrid_rules_then_ml": {
+      "accuracy": 0.5655,
+      "macro_f1": 0.6102,
+      "left_as_Other": 0.3419
+    }
+  }
+}
