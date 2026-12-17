@@ -4,7 +4,10 @@
 database/*.db
 database/*.db-shm
 database/*.db-wal
+<<<<<<< HEAD
 !database/arthalens_demo.db
+=======
+>>>>>>> origin/main
 
 # Raw uploads and processed data
 data/raw/
@@ -57,9 +60,12 @@ __pycache__/
 !.env.example
 
 data/sample/*.csv
+<<<<<<< HEAD
 .env.*
 node_modules/
 dist/
 build/
 .next/
 backup/
+=======
+>>>>>>> origin/main

@@ -19,8 +19,13 @@ Design decisions
   from cleaning differences across re-imports.
 - Rounding amount to 2 dp avoids float representation drift.
 - The database UNIQUE constraint on source_fingerprint is the final
+<<<<<<< HEAD
   enforcement layer. Only that conflict is treated as a duplicate; other
   constraint violations are surfaced by the database layer.
+=======
+  enforcement layer. This module computes the fingerprint — the database
+  rejects duplicates silently via INSERT OR IGNORE.
+>>>>>>> origin/main
 
 Legitimate transactions that share the same date, description and amount
 are DIFFERENT transactions only if they appear in DIFFERENT source files
@@ -94,7 +99,11 @@ def mark_duplicates(
         }
 
     Note: 'unique' may still hit the UNIQUE constraint if the database is
+<<<<<<< HEAD
     checked concurrently. The database-level fingerprint constraint is the final guard.
+=======
+    checked concurrently. The DB-level INSERT OR IGNORE is the final guard.
+>>>>>>> origin/main
     """
     if existing_fingerprints is None:
         existing_fingerprints = set()

@@ -56,6 +56,13 @@ def _compute_iqr_anomalies(values: np.ndarray, indices: list) -> list:
     q3  = np.percentile(values, 75)
     iqr = q3 - q1
 
+<<<<<<< HEAD
+=======
+    if iqr == 0:
+        # Zero-variance group: no anomalies detectable by IQR
+        return []
+
+>>>>>>> origin/main
     upper_fence = q3 + IQR_MULTIPLIER * iqr
     anomalies = []
     for idx, val in zip(indices, values):
@@ -122,9 +129,12 @@ def detect_anomalies(conn, user_id: str) -> list:
     """
     rows = conn.execute(sql, (user_id,)).fetchall()
     if not rows:
+<<<<<<< HEAD
         with conn:
             conn.execute("DELETE FROM anomaly_results WHERE user_id = ?", (user_id,))
             conn.execute("UPDATE transactions SET is_anomaly = 0 WHERE user_id = ?", (user_id,))
+=======
+>>>>>>> origin/main
         return []
 
     df = pd.DataFrame([dict(r) for r in rows])

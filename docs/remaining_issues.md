@@ -5,6 +5,7 @@
 
 ---
 
+<<<<<<< HEAD
 ## Backend audit update — 2026-12-18
 
 The follow-up backend audit added validation for finite positive transaction amounts,
@@ -19,6 +20,8 @@ Streamlit demo, nor does it provide TLS, rate limiting, or database encryption.
 
 ---
 
+=======
+>>>>>>> origin/main
 ## 1. Functional Defects
 
 **None.** No unresolved functional defects remain in ingestion, validation, deduplication, categorization, financial analytics, recurring detection, anomaly detection, manual correction, multi-user query isolation, CSV export, or UI controls.
@@ -48,9 +51,15 @@ Streamlit demo, nor does it provide TLS, rate limiting, or database encryption.
 
 ## 4. Security Limitations (Accepted for Local/College-Demo Scope)
 
+<<<<<<< HEAD
 1. **Streamlit demo profile selector is not authentication:**
    - The sidebar profile selector (`user_001` / `user_002` / `user_003`) remains a **simulated profile switcher**. The separate FastAPI backend uses JWT bearer authentication and scopes its data routes to the authenticated user.
    - **Production requirement:** Keep the Streamlit demo local or add server-side sessions and authorization before exposing it; deploy the API behind HTTPS and add rate limiting before importing real financial data.
+=======
+1. **No real HTTP authentication or access control:**
+   - The sidebar profile selector (`user_001` / `user_002` / `user_003`) is a **simulated profile switcher**, not authentication. Any user with access to the local browser URL can switch profiles or delete demo data.
+   - **Production requirement:** Implement OAuth/session-based authentication and server-side user authorization before hosting or importing real personal financial data.
+>>>>>>> origin/main
 2. **No TLS/HTTPS or rate limiting:** Runs over plain HTTP on `localhost` (`127.0.0.1`).
 3. **No encryption at rest:** SQLite file (`database/arthalens.db`) is unencrypted on local disk.
 

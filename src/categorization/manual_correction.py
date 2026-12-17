@@ -120,7 +120,10 @@ def get_corrections_for_user(conn, user_id: str) -> list:
            LEFT JOIN categories c_old ON cc.old_category_id = c_old.category_id
            JOIN categories c_new ON cc.new_category_id = c_new.category_id
            JOIN transactions t ON cc.transaction_id = t.transaction_id
+<<<<<<< HEAD
                                 AND t.user_id = cc.user_id
+=======
+>>>>>>> origin/main
            WHERE cc.user_id = ?
            ORDER BY cc.corrected_at DESC""",
         (user_id,),
@@ -133,19 +136,31 @@ def revert_correction(conn, transaction_id: int, user_id: str) -> bool:
     restoring the original auto-assigned category.
     """
     last = conn.execute(
+<<<<<<< HEAD
         """SELECT cc.old_category_id FROM category_corrections cc
            JOIN transactions t ON t.transaction_id = cc.transaction_id
                               AND t.user_id = cc.user_id
            WHERE cc.transaction_id = ? AND cc.user_id = ? AND t.user_id = ?
            ORDER BY cc.id DESC LIMIT 1""",
         (transaction_id, user_id, user_id),
+=======
+        """SELECT old_category_id FROM category_corrections
+           WHERE transaction_id = ? AND user_id = ?
+           ORDER BY corrected_at DESC LIMIT 1""",
+        (transaction_id, user_id),
+>>>>>>> origin/main
     ).fetchone()
     if last is None:
         return False
     with conn:
         conn.execute(
+<<<<<<< HEAD
             """UPDATE transactions SET category_id = ?, is_manual_override = 0
                WHERE transaction_id = ? AND user_id = ?""",
             (last["old_category_id"], transaction_id, user_id),
+=======
+            "UPDATE transactions SET category_id = ?, is_manual_override = 0 WHERE transaction_id = ?",
+            (last["old_category_id"], transaction_id),
+>>>>>>> origin/main
         )
     return True

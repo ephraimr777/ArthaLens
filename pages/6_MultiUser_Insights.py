@@ -38,8 +38,13 @@ def _conn():
 conn = _conn()
 
 st.info(
+<<<<<<< HEAD
     "Synthetic demo profiles and real account profiles are labeled and aggregated separately. "
     "Personal transaction descriptions are not shown in aggregate views.",
+=======
+    "All users shown are **synthetic demo profiles**. "
+    "Personal transaction descriptions are not shown in aggregate views to protect privacy.",
+>>>>>>> origin/main
     icon=None
 )
 
@@ -51,12 +56,18 @@ if not users_df.empty:
     display_users["total_income"]   = display_users["total_income"].apply(fmt_inr)
     display_users["total_expenses"] = display_users["total_expenses"].apply(fmt_inr)
     display_users["net_savings"]    = display_users["net_savings"].apply(fmt_inr)
+<<<<<<< HEAD
     display_users["data_type"] = display_users["is_synthetic"].map(
         {True: "Synthetic demo", False: "Real account"}
     )
     st.dataframe(
         display_users[["user_label","data_type","total_income","total_expenses","net_savings","tx_count"]].rename(columns={
             "user_label":"Profile","data_type":"Data Type","total_income":"Total Income",
+=======
+    st.dataframe(
+        display_users[["user_label","total_income","total_expenses","net_savings","tx_count"]].rename(columns={
+            "user_label":"Profile","total_income":"Total Income",
+>>>>>>> origin/main
             "total_expenses":"Total Expenses","net_savings":"Net Savings","tx_count":"Transactions"
         }),
         use_container_width=True, hide_index=True
@@ -92,6 +103,7 @@ if not raw_users.empty:
 st.markdown("---")
 
 # ── Aggregate monthly spending ────────────────────────────────────────────────
+<<<<<<< HEAD
 render_section_header("Aggregate Monthly Spending (Synthetic and Real Kept Separate)")
 agg_monthly = aggregate_monthly_spending(conn)
 if not agg_monthly.empty:
@@ -109,6 +121,28 @@ if not agg_monthly.empty:
             name=f"{label} income", mode="lines+markers",
             line=dict(color=COLORS["positive"], width=2, dash=dash),
         ))
+=======
+render_section_header("Aggregate Monthly Spending (All Users)")
+agg_monthly = aggregate_monthly_spending(conn)
+if not agg_monthly.empty:
+    fig2 = go.Figure()
+    fig2.add_trace(go.Scatter(
+        x=agg_monthly["month"],
+        y=agg_monthly["total_expenses"],
+        name="Total Expenses",
+        mode="lines+markers",
+        line=dict(color=COLORS["negative"], width=2),
+        fill="tozeroy",
+        fillcolor="rgba(240,100,100,0.1)",
+    ))
+    fig2.add_trace(go.Scatter(
+        x=agg_monthly["month"],
+        y=agg_monthly["total_income"],
+        name="Total Income",
+        mode="lines+markers",
+        line=dict(color=COLORS["positive"], width=2),
+    ))
+>>>>>>> origin/main
     plotly_layout(fig2, height=320)
     fig2.update_layout(xaxis_tickangle=-30)
     st.plotly_chart(fig2, use_container_width=True)
@@ -140,17 +174,27 @@ else:
     empty_state("Not enough data for category comparison")
 
 # ── Aggregate category spending ───────────────────────────────────────────────
+<<<<<<< HEAD
 render_section_header("Aggregate Category Totals (Synthetic and Real Kept Separate)")
+=======
+render_section_header("Aggregate Category Totals (All Users Combined)")
+>>>>>>> origin/main
 agg_cat = aggregate_category_spending(conn)
 if not agg_cat.empty:
     agg_cat = agg_cat.sort_values("total_amount", ascending=False)
     agg_cat["total_amount_fmt"] = agg_cat["total_amount"].apply(fmt_inr)
+<<<<<<< HEAD
     agg_cat["data_type"] = agg_cat["is_synthetic"].map(
         {1: "Synthetic demo", 0: "Real account"}
     )
     st.dataframe(
         agg_cat[["data_type","category_name","total_amount_fmt","transaction_count","user_count"]].rename(columns={
             "data_type":"Data Type","category_name":"Category","total_amount_fmt":"Total Amount",
+=======
+    st.dataframe(
+        agg_cat[["category_name","total_amount_fmt","transaction_count","user_count"]].rename(columns={
+            "category_name":"Category","total_amount_fmt":"Total Amount",
+>>>>>>> origin/main
             "transaction_count":"Transactions","user_count":"Users"
         }),
         use_container_width=True, hide_index=True
@@ -160,6 +204,7 @@ if not agg_cat.empty:
 st.markdown("---")
 render_section_header("Recurring & Anomaly Summary per User")
 try:
+<<<<<<< HEAD
     users = conn.execute("SELECT user_id, is_synthetic FROM users ORDER BY user_id").fetchall()
     summary_rows = []
     label_counts = {0: 0, 1: 0}
@@ -169,6 +214,12 @@ try:
         label_counts[is_synthetic] += 1
         label_prefix = "Synthetic" if is_synthetic else "Real"
         label = f"{label_prefix} User {chr(65 + label_counts[is_synthetic] - 1)}"
+=======
+    users = [r[0] for r in conn.execute("SELECT user_id FROM users ORDER BY user_id").fetchall()]
+    summary_rows = []
+    for i, uid in enumerate(users):
+        label = f"User {chr(65+i)}"
+>>>>>>> origin/main
         rec_count = conn.execute(
             "SELECT COUNT(*) FROM recurring_payments WHERE user_id=?", (uid,)
         ).fetchone()[0]
@@ -180,7 +231,10 @@ try:
         ).fetchone()[0]
         summary_rows.append({
             "Profile": label,
+<<<<<<< HEAD
             "Data Type": "Synthetic demo" if is_synthetic else "Real account",
+=======
+>>>>>>> origin/main
             "Transactions": txn_count,
             "Recurring Groups": rec_count,
             "Anomalies Flagged": anom_count,

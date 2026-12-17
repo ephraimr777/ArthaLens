@@ -57,14 +57,20 @@ def detect_recurring(conn, user_id: str) -> list:
         WHERE t.user_id = ?
           AND t.transaction_type = 'debit'
           AND t.merchant_name IS NOT NULL
+<<<<<<< HEAD
           AND COALESCE(c.category_type, 'other') IN ('expense', 'other')
+=======
+>>>>>>> origin/main
         ORDER BY t.merchant_name, t.transaction_date
     """
     rows = conn.execute(sql, (user_id,)).fetchall()
     if not rows:
+<<<<<<< HEAD
         with conn:
             conn.execute("DELETE FROM recurring_payments WHERE user_id = ?", (user_id,))
             conn.execute("UPDATE transactions SET is_recurring = 0 WHERE user_id = ?", (user_id,))
+=======
+>>>>>>> origin/main
         return []
 
     df = pd.DataFrame(
@@ -78,7 +84,10 @@ def detect_recurring(conn, user_id: str) -> list:
 
     detected = []
     seen_merchants = set()
+<<<<<<< HEAD
     recurring_transaction_ids = {}
+=======
+>>>>>>> origin/main
 
     # ===========================================================
     # TIER 1: Monthly-bucket detection
@@ -128,8 +137,11 @@ def detect_recurring(conn, user_id: str) -> list:
             "detection_note":        note,
         })
         seen_merchants.add(merchant)
+<<<<<<< HEAD
         representative_rows = grp.loc[grp.groupby("month")["amount"].idxmin()]
         recurring_transaction_ids[merchant] = representative_rows["transaction_id"].astype(int).tolist()
+=======
+>>>>>>> origin/main
 
     # ===========================================================
     # TIER 2: Weekly interval-based detection (skip already detected)
@@ -143,11 +155,16 @@ def detect_recurring(conn, user_id: str) -> list:
         # Use first transaction per week to avoid multi-transaction distortion
         grp = grp.copy()
         grp["week"] = grp["transaction_date"].dt.to_period("W")
+<<<<<<< HEAD
         weekly_first = (
             grp.sort_values(["transaction_date", "transaction_id"])
             .groupby("week", as_index=False)
             .first()
         )
+=======
+        weekly_first = grp.groupby("week")["transaction_date"].min().reset_index()
+        weekly_first = weekly_first.sort_values("transaction_date")
+>>>>>>> origin/main
 
         if len(weekly_first) < MIN_OCCURRENCES:
             continue
@@ -191,7 +208,10 @@ def detect_recurring(conn, user_id: str) -> list:
             "detection_note":        note,
         })
         seen_merchants.add(merchant)
+<<<<<<< HEAD
         recurring_transaction_ids[merchant] = weekly_first["transaction_id"].astype(int).tolist()
+=======
+>>>>>>> origin/main
 
     # --- Persist to DB ---
     # BUG-004 fix: is_recurring=1 should only be set on the subscription-tier
@@ -204,9 +224,18 @@ def detect_recurring(conn, user_id: str) -> list:
     # of those orders as is_recurring=1 causes anomaly detection to skip them from
     # the global IQR pass, hiding genuinely unusual large orders.
     #
+<<<<<<< HEAD
     # Monthly detections flag the minimum-amount transaction per month. Weekly
     # detections flag the first transaction in each detected week, matching the
     # representative occurrences used by the interval calculation.
+=======
+    # Correct approach: for each recurring merchant, identify the ONE transaction
+    # per billing period that most represents the subscription charge (the minimum-
+    # amount transaction per month — consistent with the subscription-price proxy
+    # used in the detection algorithm).  Only those representative transactions
+    # receive is_recurring=1.  This keeps the anomaly exclusion scoped to the
+    # expected regular charge amount.
+>>>>>>> origin/main
     #
     # Edge case: when occurrence_count == total_txns (one transaction per month,
     # e.g. Netflix, Rent, SIP), every transaction is the subscription charge —
@@ -232,6 +261,7 @@ def detect_recurring(conn, user_id: str) -> list:
             "UPDATE transactions SET is_recurring = 0 WHERE user_id = ?", (user_id,)
         )
 
+<<<<<<< HEAD
         for rec in detected:
             for transaction_id in recurring_transaction_ids[rec["merchant_name"]]:
                 conn.execute(
@@ -239,6 +269,41 @@ def detect_recurring(conn, user_id: str) -> list:
                        WHERE user_id = ? AND transaction_id = ?""",
                     (user_id, transaction_id),
                 )
+=======
+        if detected:
+            # For each recurring merchant, flag only the minimum-amount transaction
+            # per calendar month (the subscription-charge proxy).  For pure-
+            # subscription merchants (1 txn/month) this selects the only txn.
+            for rec in detected:
+                merchant = rec["merchant_name"]
+                # Find the transaction_id of the minimum-amount txn in each month
+                rows = conn.execute(
+                    """SELECT transaction_id, amount,
+                              strftime('%Y-%m', transaction_date) AS month
+                       FROM transactions
+                       WHERE user_id = ? AND merchant_name = ?
+                         AND transaction_type = 'debit'
+                       ORDER BY month, amount ASC""",
+                    (user_id, merchant),
+                ).fetchall()
+
+                # Pick the lowest-amount txn per month (subscription proxy)
+                seen_months: set = set()
+                subscription_txn_ids = []
+                for r in rows:
+                    m = r[2]
+                    if m not in seen_months:
+                        seen_months.add(m)
+                        subscription_txn_ids.append(r[0])
+
+                if subscription_txn_ids:
+                    placeholders = ",".join("?" * len(subscription_txn_ids))
+                    conn.execute(
+                        f"UPDATE transactions SET is_recurring = 1 "
+                        f"WHERE transaction_id IN ({placeholders})",
+                        subscription_txn_ids,
+                    )
+>>>>>>> origin/main
 
     logger.info("Recurring detection: user=%s found %d recurring merchants", user_id, len(detected))
     return detected

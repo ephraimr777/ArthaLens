@@ -14,7 +14,11 @@ Priority 6: Fallback → 'Other'
 Internal transfer handling
 --------------------------
 - P2P transfers (no merchant, UPI/IMPS patterns with person names) → Transfers
+<<<<<<< HEAD
 - Known self/own-account and bank transfer narratives → Transfers
+=======
+- Internal bank transfers (same user, opposite amounts on same date) → Transfers
+>>>>>>> origin/main
 - Refunds / reversals → Refunds
 
 Income classification
@@ -48,12 +52,20 @@ _CATEGORY_RULES = [
     # Note: generic UPI/IMPS P2P patterns are handled by _is_p2p() heuristic
     # (after the rules table), so specific merchants like LANDLORD/RENT/RAPIDO
     # are matched by their merchant rules first.
+<<<<<<< HEAD
     ("\\b(?:NEFT|IMPS|RTGS)\\b.*\\b(?:TRANSFER|TRF)\\b",
                                            "Transfers",         "description"),
     ("P2P",                                "Transfers",         "description"),
     # Internal bank transfers
     ("SELF TRANSFER|OWN ACCOUNT|TRANSFER TO (?:OWN|SELF) ACCOUNT|(?:OWN|SELF) ACCOUNT TRANSFER",
                                            "Transfers",         "description"),
+=======
+    ("NEFT.*TRANSFER",                     "Transfers",         "description"),
+    ("P2P",                                "Transfers",         "description"),
+    # Internal bank transfers
+    ("SELF TRANSFER",                      "Transfers",         "description"),
+    ("OWN ACCOUNT",                        "Transfers",         "description"),
+>>>>>>> origin/main
 
     # === REFUNDS ===
     ("REFUND",                             "Refunds",           "description"),
@@ -222,6 +234,7 @@ _INCOME_CATEGORIES = {"Salary & Income", "Refunds"}
 _TRANSFER_CATEGORIES = {"Transfers"}
 
 
+<<<<<<< HEAD
 def _category_matches_transaction_type(category_name: str, transaction_type: str) -> bool:
     if category_name in _TRANSFER_CATEGORIES:
         return True
@@ -230,6 +243,8 @@ def _category_matches_transaction_type(category_name: str, transaction_type: str
     return transaction_type == "debit"
 
 
+=======
+>>>>>>> origin/main
 # ---------------------------------------------------------------------------
 # P2P Transfer detection (consistent with merchant_normalizer)
 # ---------------------------------------------------------------------------
@@ -284,28 +299,39 @@ def categorize_transaction(
     5. Fallback → Other
     """
     desc = str(description_raw or "")
+<<<<<<< HEAD
     match_text = f"{desc} {merchant_name or ''}"
+=======
+>>>>>>> origin/main
 
     # P1 — Pattern matching on description (rules table — priority-ordered)
     # The rules table includes Transfer, Refund, Salary, Groceries, etc.
     # Specific merchant patterns beat the generic P2P heuristic.
     for pattern, category in _COMPILED_RULES:
+<<<<<<< HEAD
         if not pattern.search(match_text):
             continue
         if not _category_matches_transaction_type(category, transaction_type):
             continue
         return category
+=======
+        if pattern.search(desc):
+            return category
+>>>>>>> origin/main
 
     # P2 — P2P transfer heuristic (for unmatched UPI patterns with person names)
     # Only applies when no rule above matched.
     if _is_p2p(desc):
         return "Transfers"
 
+<<<<<<< HEAD
     from src.cleaning.merchant_normalizer import get_category_hint
     category_hint = get_category_hint(desc)
     if category_hint and _category_matches_transaction_type(category_hint, transaction_type):
         return category_hint
 
+=======
+>>>>>>> origin/main
     # P3 — Credit with no recognized pattern → assume income (conservative)
     if transaction_type == "credit":
         return "Salary & Income"
@@ -338,6 +364,7 @@ def categorize_batch(rows: list) -> list:
     return rows
 
 
+<<<<<<< HEAD
 def get_merchant_rule_category(conn, merchant_name: Optional[str], transaction_type: str) -> Optional[str]:
     """Return the highest-priority exact merchant rule if its type is compatible."""
     if not merchant_name or not merchant_name.strip():
@@ -365,6 +392,8 @@ def get_merchant_rule_category(conn, merchant_name: Optional[str], transaction_t
     return None
 
 
+=======
+>>>>>>> origin/main
 def apply_categories_to_db(conn, user_id: Optional[str] = None) -> dict:
     """
     Categorize transactions in the database using the rule engine.
@@ -418,6 +447,7 @@ def apply_categories_to_db(conn, user_id: Optional[str] = None) -> dict:
                 skipped_manual += 1
                 continue
 
+<<<<<<< HEAD
             cat_name = get_merchant_rule_category(
                 conn, row["merchant_name"], row["transaction_type"]
             )
@@ -428,6 +458,14 @@ def apply_categories_to_db(conn, user_id: Optional[str] = None) -> dict:
                     transaction_type=row["transaction_type"],
                     payment_method=row["payment_method"],
                 )
+=======
+            cat_name = categorize_transaction(
+                description_raw=row["description_raw"],
+                merchant_name=row["merchant_name"],
+                transaction_type=row["transaction_type"],
+                payment_method=row["payment_method"],
+            )
+>>>>>>> origin/main
             cat_id = cat_map.get(cat_name, cat_map.get("Other"))
 
             if cat_name == "Other":

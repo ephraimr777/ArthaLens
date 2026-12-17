@@ -14,6 +14,7 @@
 
 ---
 
+<<<<<<< HEAD
 ## v2: REST API (new)
 
 ArthaLens now ships a FastAPI backend around the analytics engine, with JWT auth and
@@ -43,6 +44,8 @@ See [CREDITS.md](CREDITS.md) for project provenance.
 
 ---
 
+=======
+>>>>>>> origin/main
 ## Table of Contents
 
 - [Project Overview](#project-overview)

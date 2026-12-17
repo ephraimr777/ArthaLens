@@ -172,7 +172,10 @@ def validate_mapping(mapping: dict, format_name: str) -> list:
         errors.append(
             "No amount column detected. Expected 'Debit'/'Credit' or 'Amount' + 'Dr/Cr' flag."
         )
+<<<<<<< HEAD
     elif has_single_amount and "dr_cr_flag" not in mapping:
         errors.append("Single amount column requires a Dr/Cr flag column.")
+=======
+>>>>>>> origin/main
 
     return errors

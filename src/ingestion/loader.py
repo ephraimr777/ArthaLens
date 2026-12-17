@@ -186,7 +186,11 @@ def load_csv(
                     continue
 
             if best_header_line >= 0 and max_cols >= 3:
+<<<<<<< HEAD
                 # Re-read from the detected header; malformed data rows must not disappear.
+=======
+                # Re-read starting from the header line, skip bad rows
+>>>>>>> origin/main
                 sub_content = "\n".join(lines[best_header_line:])
                 try:
                     df_probe = pd.read_csv(
@@ -195,7 +199,11 @@ def load_csv(
                         header=0,
                         dtype=str,
                         engine="python",
+<<<<<<< HEAD
                         on_bad_lines="error",
+=======
+                        on_bad_lines="skip",
+>>>>>>> origin/main
                     )
                     if df_probe.shape[1] >= 3:
                         # Rename columns for consistency and return directly

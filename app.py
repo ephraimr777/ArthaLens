@@ -87,6 +87,7 @@ _DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 @st.cache_resource
 def _get_db_connection():
     """Return a persistent SQLite connection (cached per session)."""
+<<<<<<< HEAD
     conn = initialize_database(str(_DB_PATH), seed_from_demo=True)
     return conn
 
@@ -99,6 +100,13 @@ except FileNotFoundError as exc:
         "If you cloned this repository, verify that `database/arthalens_demo.db` is present."
     )
     st.stop()
+=======
+    conn = initialize_database(str(_DB_PATH))
+    return conn
+
+# Initialize connection early so all pages can import it
+_conn = _get_db_connection()
+>>>>>>> origin/main
 
 # ---------------------------------------------------------------------------
 # Session state defaults
